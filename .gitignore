@@ -1,0 +1,14 @@
+.venv/
+venv/
+.vscode/
+__pycache__/
+*.pyc
+.env
+dataset/
+uploads/
+results/
+pdf/
+*.db
+*.sqlite3
+models/
+static/confusion_*.png

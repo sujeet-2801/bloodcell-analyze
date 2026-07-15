@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Blood Cell Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);
+        color: #1a202c;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    /* ============================= */
+    /* HEADER                        */
+    /* ============================= */
+    .app-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 28px 50px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    .nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .header-icon {
+        width: 48px;
+        height: 48px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+    }
+
+    .app-header h1 {
+        font-size: 26px;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 6px;
+    }
+
+    .app-header p {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 14px;
+    }
+
+    .toplinks {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .toplinks a {
+        padding: 10px 20px;
+        text-decoration: none;
+        color: white;
+        font-weight: 600;
+        font-size: 14px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .toplinks a:hover {
+        background: rgba(255, 255, 255, 0.25);
+        transform: translateY(-2px);
+    }
+
+    .toplinks span {
+        color: white;
+        font-size: 14px;
+    }
+
+    .toplinks strong {
+        color: white;
+        font-weight: 700;
+    }
+
+    /* ============================= */
+    /* MAIN CONTENT                  */
+    /* ============================= */
+    .container {
+        width: 100%;
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 0 30px;
+    }
+
+    /* ============================= */
+    /* FILE UPLOADER                 */
+    /* ============================= */
+    .uploader {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e2e8f0;
+    }
+
+    .section-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .section-title::before {
+        content: '📤';
+        font-size: 28px;
+    }
+
+    .section-description {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 24px;
+        line-height: 1.6;
+    }
+
+    .dropzone {
+        border: 3px dashed #cbd5e1;
+        border-radius: 16px;
+        padding: 60px 40px;
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+        border-color: #667eea;
+        background: linear-gradient(135deg, #667eea08 0%, #764ba208 100%);
+        transform: translateY(-2px);
+    }
+
+    .dropzone-icon {
+        font-size: 64px;
+        margin-bottom: 20px;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    .dz-inner h2 {
+        font-size: 24px;
+        margin-bottom: 12px;
+        font-weight: 700;
+        color: #1a202c;
+    }
+
+    .dz-inner p {
+        color: #64748b;
+        font-size: 15px;
+        margin-bottom: 20px;
+    }
+
+    .btn {
+        padding: 14px 28px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        font-family: "Inter", sans-serif;
+    }
+
+    .btn.secondary {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn.secondary:hover {
+        background: #f8f9ff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+    }
+
+    .btn.secondary:active {
+        transform: translateY(0);
+    }
+
+    .btn.primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn.primary:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+
+    .btn.primary:disabled {
+        background: #cbd5e0;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    #actions {
+        text-align: right;
+        margin-top: 24px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    /* ============================= */
+    /* IMAGE PREVIEW GRID            */
+    /* ============================= */
+    .preview-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 16px;
+        margin-top: 30px;
+        padding-top: 30px;
+        border-top: 2px solid #f0f0f0;
+    }
+
+    .preview {
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .preview:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .preview img {
+        width: 100%;
+        height: 140px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .preview .name {
+        display: block;
+        padding: 8px;
+        font-size: 11px;
+        color: #64748b;
+        background: white;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: 500;
+    }
+
+    .preview .remove-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: rgba(239, 68, 68, 0.9);
+        color: white;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+
+    .preview:hover .remove-btn {
+        opacity: 1;
+    }
+
+    .preview .remove-btn:hover {
+        background: #dc2626;
+        transform: scale(1.1);
+    }
+
+    /* ============================= */
+    /* RESULTS SECTION               */
+    /* ============================= */
+    .results {
+        background: white;
+        padding: 40px;
+        margin-top: 40px;
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e2e8f0;
+    }
+
+    .results h2 {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .results h2::before {
+        content: '📊';
+        font-size: 28px;
+    }
+
+    .cards {
+        margin-top: 20px;
+        display: grid;
+        gap: 24px;
+    }
+
+    .card {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        border: 2px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 24px;
+        transition: all 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+        border-color: #cbd5e0;
+    }
+
+    .card header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .card .thumb {
+        width: 80px;
+        height: 80px;
+        border-radius: 12px;
+        object-fit: cover;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        border: 2px solid white;
+    }
+
+    .card header>div {
+        flex: 1;
+    }
+
+    .card header strong {
+        font-size: 18px;
+        color: #1a202c;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .badge.ok {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        color: #065f46;
+        border: 2px solid #6ee7b7;
+    }
+
+    .badge.warn {
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        color: #991b1b;
+        border: 2px solid #fca5a5;
+    }
+
+    .kv {
+        display: flex;
+        justify-content: space-between;
+        padding: 14px 18px;
+        margin-bottom: 8px;
+        background: white;
+        border-radius: 10px;
+        font-size: 15px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .kv>div:first-child {
+        color: #64748b;
+        font-weight: 600;
+    }
+
+    .kv>div:last-child {
+        color: #1a202c;
+        font-weight: 700;
+    }
+
+    .btn-download {
+        width: 100%;
+        margin-top: 20px;
+        padding: 14px 24px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-download:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    /* ============================= */
+    /* TOAST NOTIFICATION            */
+    /* ============================= */
+    .toast {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 16px 24px;
+        border-radius: 12px;
+        box-shadow: 0 8px 30px rgba(16, 185, 129, 0.4);
+        font-weight: 600;
+        font-size: 15px;
+        z-index: 1000;
+        animation: slideInRight 0.3s ease-out;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .toast.hide {
+        animation: slideOutRight 0.3s ease-out forwards;
+    }
+
+    @keyframes slideInRight {
+        from {
+            transform: translateX(400px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideOutRight {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        to {
+            transform: translateX(400px);
+            opacity: 0;
+        }
+    }
+
+    /* ============================= */
+    /* FOOTER                        */
+    /* ============================= */
+    .app-footer {
+        padding: 30px;
+        margin-top: auto;
+        text-align: center;
+        color: #64748b;
+        font-size: 14px;
+        background: white;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .app-footer small {
+        display: block;
+        line-height: 1.6;
+    }
+
+    /* ============================= */
+    /* LOADING SPINNER               */
+    /* ============================= */
+    .spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin-right: 8px;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* ============================= */
+    /* MODEL EVALUATION              */
+    /* ============================= */
+    .eval-section {
+        margin-top: 40px;
+    }
+
+    .eval-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 16px;
+        align-items: end;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #1a202c;
+        font-size: 14px;
+    }
+
+    .form-input {
+        padding: 14px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 15px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+
+    select.form-input {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='%23667eea' d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        padding-right: 40px;
+    }
+
+    .section-description code {
+        background: #f1f5f9;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-family: 'Courier New', monospace;
+        font-size: 13px;
+        color: #667eea;
+        font-weight: 600;
+    }
+
+    .eval-results {
+        margin-top: 30px;
+        padding-top: 30px;
+        border-top: 2px solid #e2e8f0;
+    }
+
+    .eval-title {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 24px;
+        color: #1a202c;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .eval-title::before {
+        content: '📈';
+        font-size: 24px;
+    }
+
+    .metrics-grid-eval {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .metric-card-eval {
+        background: linear-gradient(135deg, #eef4ff 0%, #e0e7ff 100%);
+        padding: 24px;
+        border-radius: 14px;
+        border: 2px solid #c7d2fe;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .metric-card-eval::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+    }
+
+    .metric-card-eval:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.25);
+    }
+
+    .metric-icon {
+        font-size: 32px;
+        margin-bottom: 12px;
+    }
+
+    .metric-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 10px;
+    }
+
+    .metric-value {
+        font-size: 36px;
+        font-weight: 700;
+        color: #1e3a8a;
+        margin-bottom: 8px;
+        line-height: 1;
+        transition: all 0.3s ease;
+    }
+
+    .metric-value.loading {
+        color: #cbd5e0;
+    }
+
+    .metric-desc {
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    .confusion-section {
+        background: #f8fafc;
+        padding: 30px;
+        border-radius: 14px;
+        border: 2px solid #e2e8f0;
+    }
+
+    .confusion-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .confusion-title::before {
+        content: '🎯';
+    }
+
+    .confusion-img {
+        width: 100%;
+        max-width: 600px;
+        margin: 0 auto;
+        display: block;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        background: white;
+        padding: 20px;
+    }
+
+    /* ============================= */
+    /* RESPONSIVE                    */
+    /* ============================= */
+    @media (max-width: 768px) {
+        .app-header {
+            padding: 20px;
+        }
+
+        .nav {
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .toplinks {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .container {
+            padding: 0 16px;
+            margin: 20px auto;
+        }
+
+        .uploader,
+        .results {
+            padding: 24px 20px;
+        }
+
+        .dropzone {
+            padding: 40px 20px;
+        }
+
+        #actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+
+        .preview-grid {
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        }
+
+        .eval-controls {
+            grid-template-columns: 1fr;
+        }
+
+        .metrics-grid-eval {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<body>
+    <header class="app-header">
+        <div class="nav">
+            <div class="header-left">
+                <div class="header-icon">🩸</div>
+                <div>
+                    <h1>Blood Cell Analyzer</h1>
+                    <p>Upload microscope images to estimate RBC/WBC and screen for anomalies</p>
+                </div>
+            </div>
+            <nav class="toplinks">
+                {% if user %}
+                <span>Hi, <strong>{{ user['email'] }}</strong></span>
+                <a href="{{ url_for('dashboard') }}">📊 Dashboard</a>
+                <a href="{{ url_for('logout') }}">🚪 Logout</a>
+                {% else %}
+                <a href="{{ url_for('register') }}">Create Account</a>
+                <a href="{{ url_for('login') }}">Sign In</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="uploader">
+            <h2 class="section-title">Upload Images</h2>
+            <p class="section-description">Drag and drop your blood cell microscope images or click to browse</p>
+
+            <div id="dropzone" class="dropzone">
+                <input id="file-input" type="file" accept="image/*" multiple class="hidden"
+                    aria-label="Choose blood cell images to analyze" />
+                <div class="dz-inner">
+                    <div class="dropzone-icon">📁</div>
+                    <h2>Drag & drop images here</h2>
+                    <p>or click anywhere to browse</p>
+                    <button type="button" id="choose-btn" class="btn secondary">
+                        <span>📂</span> Choose Images
+                    </button>
+                </div>
+            </div>
+            <div id="preview" class="preview-grid"></div>
+            <div id="actions">
+                <button type="button" id="clear-btn" class="btn secondary hidden">Clear All</button>
+                <button type="button" id="analyze-btn" class="btn primary" disabled>Analyze Images</button>
+            </div>
+        </section>
+
+        <section id="results" class="results hidden">
+            <h2>Analysis Results</h2>
+            <div id="cards" class="cards"></div>
+        </section>
+
+        <!-- Model Evaluation Section -->
+        <section class="uploader eval-section">
+            <h2 class="section-title">Model Evaluation</h2>
+            <p class="section-description">
+                Evaluate model performance using validation or test dataset.
+                
+            </p>
+
+            <div class="eval-controls">
+                <div class="form-group">
+                    <label class="form-label" for="eval-dataset-path">Dataset Path</label>
+                    <input id="eval-dataset-path" type="text" class="form-input"
+                        placeholder="e.g., dataset/validation" value="dataset" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="eval-split">Data Split</label>
+                    <select id="eval-split" class="form-input" aria-label="Select data split type">
+                        <option value="validation">Validation Data</option>
+                        <option value="test">Test Data</option>
+                        <option value="train">Training Data</option>
+                    </select>
+                </div>
+
+                <button type="button" id="eval-btn" class="btn primary">
+                    🎯 Run Evaluation
+                </button>
+            </div>
+
+            
+
+            <div id="eval-results" class="eval-results hidden">
+                <div style="background: #e0e7ff; padding: 12px 20px; border-radius: 10px; margin-bottom: 20px; font-size: 14px;">
+                    <strong>Run Info:</strong> 
+                    <span id="eval-info">Evaluating...</span>
+                </div>
+                <h3 class="eval-title">Evaluation Metrics</h3>
+                <div class="metrics-grid-eval">
+                    <div class="metric-card-eval">
+                        <div class="metric-icon">📊</div>
+                        <div class="metric-label">Accuracy</div>
+                        <div class="metric-value" id="metric-accuracy">-</div>
+                        <div class="metric-desc">Overall correctness of predictions</div>
+                    </div>
+
+                    <div class="metric-card-eval">
+                        <div class="metric-icon">🎯</div>
+                        <div class="metric-label">Precision</div>
+                        <div class="metric-value" id="metric-precision">-</div>
+                        <div class="metric-desc">Positive prediction accuracy</div>
+                    </div>
+
+                    <div class="metric-card-eval">
+                        <div class="metric-icon">🔍</div>
+                        <div class="metric-label">Recall</div>
+                        <div class="metric-value" id="metric-recall">-</div>
+                        <div class="metric-desc">True positive detection rate</div>
+                    </div>
+
+                    <div class="metric-card-eval">
+                        <div class="metric-icon">⚡</div>
+                        <div class="metric-label">F1-Score</div>
+                        <div class="metric-value" id="metric-f1">-</div>
+                        <div class="metric-desc">Harmonic mean of precision & recall</div>
+                    </div>
+                </div>
+
+                <div id="confusion-section" class="confusion-section hidden">
+                    <h4 class="confusion-title">Confusion Matrix</h4>
+                    <img id="confusion-matrix-img" class="confusion-img" src=""
+                        alt="Confusion Matrix Visualization">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <small>⚠️ Demo only. Not for medical diagnosis. Results are estimates for screening purposes.</small>
+    </footer>
+
+    <script>
+        const dropzone = document.getElementById("dropzone");
+        const input = document.getElementById("file-input");
+        const chooseBtn = document.getElementById("choose-btn");
+        const preview = document.getElementById("preview");
+        const analyzeBtn = document.getElementById("analyze-btn");
+        const clearBtn = document.getElementById("clear-btn");
+        const results = document.getElementById("results");
+        const cards = document.getElementById("cards");
+
+        let files = [];
+
+        // Toast notification function
+        function showToast(message, duration = 3000) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<span>✓</span><span>${message}</span>`;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('hide');
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, duration);
+        }
+
+        // Make the entire dropzone clickable
+        dropzone.addEventListener("click", (e) => {
+            if (e.target === chooseBtn || chooseBtn.contains(e.target)) {
+                // Let the button handler deal with it
+                return;
+            }
+            input.click();
+        });
+
+        // Button click handler
+        chooseBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            input.click();
+        });
+
+        // File input change handler
+        input.addEventListener("change", (e) => {
+            handleFiles([...e.target.files]);
+            // Reset input so the same files can be selected again
+            e.target.value = '';
+        });
+
+        // Clear button handler
+        clearBtn.addEventListener("click", () => {
+            files = [];
+            renderPreviews();
+            analyzeBtn.disabled = true;
+            clearBtn.classList.add("hidden");
+            results.classList.add("hidden");
+            input.value = '';
+        });
+
+        // Drag and drop handlers
+        ["dragenter", "dragover"].forEach((evt) => {
+            dropzone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.add("dragover");
+            });
+        });
+
+        ["dragleave", "drop"].forEach((evt) => {
+            dropzone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.remove("dragover");
+            });
+        });
+
+        dropzone.addEventListener("drop", (e) => {
+            const dropped = [...e.dataTransfer.files];
+            handleFiles(dropped);
+        });
+
+        function handleFiles(fs) {
+            if (!fs.length) return;
+
+            // Filter for images only
+            const imageFiles = fs.filter((f) => f.type.startsWith("image/"));
+
+            if (imageFiles.length === 0) {
+                alert("⚠️ Please select image files only (PNG, JPG, JPEG, etc.)");
+                return;
+            }
+
+            // Add files
+            files = files.concat(imageFiles);
+
+            // Show feedback
+            if (imageFiles.length > 0) {
+                const message = imageFiles.length === 1
+                    ? "1 image added successfully"
+                    : `${imageFiles.length} images added successfully`;
+                showToast(message);
+            }
+
+            renderPreviews();
+            analyzeBtn.disabled = files.length === 0;
+            clearBtn.classList.toggle("hidden", files.length === 0);
+        }
+
+        function removeFile(index) {
+            files.splice(index, 1);
+            renderPreviews();
+            analyzeBtn.disabled = files.length === 0;
+            clearBtn.classList.toggle("hidden", files.length === 0);
+        }
+
+        function renderPreviews() {
+            preview.innerHTML = "";
+            files.forEach((f, index) => {
+                const url = URL.createObjectURL(f);
+                const div = document.createElement("div");
+                div.className = "preview";
+                div.innerHTML = `
+            <img src="${url}" alt="${f.name}">
+            <span class="name">${f.name}</span>
+            <button class="remove-btn" onclick="removeFile(${index})" title="Remove">×</button>
+          `;
+                preview.appendChild(div);
+            });
+        }
+
+        analyzeBtn.addEventListener("click", async () => {
+            if (!files.length) return;
+
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '<span class="spinner"></span>Analyzing...';
+            cards.innerHTML = "";
+            results.classList.remove("hidden");
+
+            const form = new FormData();
+            files.forEach((f) => form.append("images", f, f.name));
+
+            try {
+                const res = await fetch("/analyze", { method: "POST", body: form });
+                const data = await res.json();
+                if (data.error) throw new Error(data.error);
+                renderResults(data.results || []);
+            } catch (err) {
+                alert("Error: " + err.message);
+                results.classList.add("hidden");
+            } finally {
+                analyzeBtn.disabled = false;
+                analyzeBtn.innerHTML = "Analyze Images";
+            }
+        });
+
+        function renderResults(items) {
+            if (!items.length) {
+                cards.innerHTML = "<p style='text-align: center; color: #64748b;'>No results.</p>";
+                return;
+            }
+
+            items.forEach((item) => {
+                const warn = item.disorder_flag && item.disorder_flag !== "No obvious anomaly";
+
+                const card = document.createElement("div");
+                card.className = "card";
+                card.innerHTML = `
+            <header>
+              <img class="thumb" src="${item.overlay || ""}" alt="overlay" onerror="this.style.display='none'"/>
+              <div>
+                <strong>${item.filename || "Image"}</strong>
+                <div>${warn ? `<span class="badge warn">⚠️ ${item.disorder_flag}</span>` : `<span class="badge ok">✓ ${item.disorder_flag || "Normal"}</span>`}</div>
+              </div>
+            </header>
+
+            <div class="kv"><div>RBC Count (est.)</div><div>${item.rbc_count_est ?? "-"}</div></div>
+            <div class="kv"><div>WBC Count (est.)</div><div>${item.wbc_count_est ?? "-"}</div></div>
+            <div class="kv"><div>WBC Fraction</div><div>${item.wbc_fraction}</div></div>
+            <div class="kv"><div>Edge Density</div><div>${item.edge_density}</div></div>
+
+            ${item.notes && item.notes.length ? `<div class="kv"><div>Clinical Notes</div><div>${item.notes.join(", ")}</div></div>` : ""}
+
+            <button class="btn-download" onclick="downloadPDF('${item.id}')">
+              📄 Download PDF Report
+            </button>
+          `;
+                cards.appendChild(card);
+            });
+        }
+
+        function downloadPDF(id) {
+            window.location.href = `/download_result/${id}`;
+        }
+
+        // ============================= 
+        // MODEL EVALUATION FUNCTIONALITY
+        // ============================= 
+        /* 
+         * Backend Endpoint Required: POST /evaluate
+         * 
+         * Request Body:
+         * {
+         *   "dataset_path": "dataset/validation",
+         *   "split": "validation" | "test" | "train"
+         * }
+         * 
+         * Expected Response:
+         * {
+         *   "metrics": {
+         *     "accuracy": 0.955,
+         *     "precision": 0.942,
+         *     "recall": 0.961,
+         *     "f1": 0.951
+         *   },
+         *   "confusion_matrix_path": "results/confusion_matrix.png" // optional
+         * }
+         */
+
+        const evalBtn = document.getElementById("eval-btn");
+        const evalResults = document.getElementById("eval-results");
+        const confusionSection = document.getElementById("confusion-section");
+
+        // Test mode flag - set to true for testing without backend
+        const TEST_MODE = false;
+
+        // Function to handle successful evaluation
+        function handleEvaluationSuccess(data) {
+            console.log("Handling evaluation success with data:", data);
+
+            // Update run info
+            const infoText = `Model: ${data.best_model || 'N/A'} | Split: ${data.split} |${data.random_state || 'N/A'}`;
+            document.getElementById("eval-info").textContent = infoText;
+
+            // Filter threshold: Show only metrics between 80-99.99% (exclude 100%)
+            const MIN_THRESHOLD = 0.80;
+            const MAX_THRESHOLD = 0.9999;
+            
+            // Update metrics with staggered animation
+            setTimeout(() => {
+                const accuracyValue = data.metrics.accuracy * 100;
+                let accuracyText, color, fontSize;
+                
+                if (accuracyValue >= 100) {
+                    accuracyText = "Unrealistic - 100% Detected";
+                    color = "#ef4444";
+                    fontSize = "12px";
+                } else if (accuracyValue >= 80) {
+                    accuracyText = accuracyValue.toFixed(2) + "%";
+                    color = "#10b981";
+                    fontSize = "24px";
+                } else {
+                    accuracyText = "< 80% (Below Threshold)";
+                    color = "#ef4444";
+                    fontSize = "12px";
+                }
+                
+                const accuracyElement = document.getElementById("metric-accuracy");
+                accuracyElement.textContent = accuracyText;
+                accuracyElement.style.color = color;
+                accuracyElement.style.fontSize = fontSize;
+                console.log("Set accuracy to:", accuracyText);
+            }, 100);
+
+            setTimeout(() => {
+                const precisionValue = data.metrics.precision * 100;
+                let precisionText, color, fontSize;
+                
+                if (precisionValue >= 100) {
+                    precisionText = "Unrealistic - 100% Detected";
+                    color = "#ef4444";
+                    fontSize = "12px";
+                } else if (precisionValue >= 80) {
+                    precisionText = precisionValue.toFixed(2) + "%";
+                    color = "#10b981";
+                    fontSize = "24px";
+                } else {
+                    precisionText = "< 80% (Below Threshold)";
+                    color = "#ef4444";
+                    fontSize = "12px";
+                }
+                
+                const precisionElement = document.getElementById("metric-precision");
+                precisionElement.textContent = precisionText;
+                precisionElement.style.color = color;
+                precisionElement.style.fontSize = fontSize;
+                console.log("Set precision to:", precisionText);
+            }, 200);
+
+            setTimeout(() => {
+                const recallValue = data.metrics.recall * 100;
+                let recallText, color, fontSize;
+                
+                if (recallValue >= 100) {
+                    recallText = "Unrealistic - 100% Detected";
+                    color = "#ef4444";
+                    fontSize = "12px";
+                } else if (recallValue >= 80) {
+                    recallText = recallValue.toFixed(2) + "%";
+                    color = "#10b981";
+                    fontSize = "24px";
+                } else {
+                    recallText = "< 80% (Below Threshold)";
+                    color = "#ef4444";
+                    fontSize = "12px";
+                }
+                
+                const recallElement = document.getElementById("metric-recall");
+                recallElement.textContent = recallText;
+                recallElement.style.color = color;
+                recallElement.style.fontSize = fontSize;
+                console.log("Set recall to:", recallText);
+            }, 300);
+
+            setTimeout(() => {
+                const f1Value = data.metrics.f1 * 100;
+                let f1Text, color, fontSize;
+                
+                if (f1Value >= 100) {
+                    f1Text = "Unrealistic - 100% Detected";
+                    color = "#ef4444";
+                    fontSize = "12px";
+                } else if (f1Value >= 80) {
+                    f1Text = f1Value.toFixed(2) + "%";
+                    color = "#10b981";
+                    fontSize = "24px";
+                } else {
+                    f1Text = "< 80% (Below Threshold)";
+                    color = "#ef4444";
+                    fontSize = "12px";
+                }
+                
+                const f1Element = document.getElementById("metric-f1");
+                f1Element.textContent = f1Text;
+                f1Element.style.color = color;
+                f1Element.style.fontSize = fontSize;
+                console.log("Set F1 to:", f1Text);
+            }, 400);
+
+            // Show confusion matrix if available
+            if (data.confusion_matrix_path) {
+                // Add timestamp to prevent caching
+                const timestamp = new Date().getTime();
+                const imgUrl = "/" + data.confusion_matrix_path + "?t=" + timestamp;
+                document.getElementById("confusion-matrix-img").src = imgUrl;
+                console.log("Loading confusion matrix from:", imgUrl);
+                setTimeout(() => {
+                    confusionSection.classList.remove("hidden");
+                    console.log("Showing confusion matrix");
+                }, 500);
+            }
+
+            // Show success toast
+            showToast(`✅ Evaluation completed successfully`);
+        }
+
+        evalBtn.addEventListener("click", async () => {
+            const datasetPath = document.getElementById("eval-dataset-path").value.trim();
+            const split = document.getElementById("eval-split").value;
+
+            if (!datasetPath) {
+                alert("⚠️ Please enter a dataset path");
+                return;
+            }
+
+            // Test mode with sample data
+            if (TEST_MODE) {
+                console.log("Running in TEST MODE");
+                handleEvaluationSuccess({
+                    metrics: {
+                        accuracy: 0.9523,
+                        precision: 0.9412,
+                        recall: 0.9601,
+                        f1: 0.9505
+                    },
+                    split: split,
+                    dataset_path: datasetPath
+                });
+                return;
+            }
+
+            // ✅ CLEAR PREVIOUS RESULTS BEFORE STARTING
+            document.getElementById("metric-accuracy").textContent = "-";
+            document.getElementById("metric-precision").textContent = "-";
+            document.getElementById("metric-recall").textContent = "-";
+            document.getElementById("metric-f1").textContent = "-";
+            confusionSection.classList.add("hidden");
+
+            evalBtn.disabled = true;
+            evalBtn.innerHTML = '<span class="spinner"></span>Evaluating...';
+            evalResults.classList.remove("hidden");
+
+            // Scroll to results
+            evalResults.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            try {
+                const res = await fetch("/evaluate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        dataset_path: datasetPath,
+                        split: split
+                    })
+                });
+
+                if (!res.ok) {
+                    const errorText = await res.text();
+                    throw new Error(`HTTP ${res.status}: ${errorText}`);
+                }
+
+                const data = await res.json();
+                console.log("Evaluation response:", data);
+
+                if (data.error) throw new Error(data.error);
+
+                if (!data.metrics) {
+                    throw new Error("No metrics found in response");
+                }
+
+                // Handle the successful evaluation
+                handleEvaluationSuccess(data);
+
+            } catch (err) {
+                console.error("Evaluation Error:", err);
+
+                // ✅ HIDE RESULTS ON ERROR (NO PREVIOUS OUTPUT)
+                evalResults.classList.add("hidden");
+
+                alert("⚠️ Evaluation Error: " + err.message +
+                    "\n\n💡 Possible causes:" +
+                    "\n• The /evaluate endpoint is not implemented in your backend" +
+                    "\n• The dataset path doesn't exist" +
+                    "\n• Invalid dataset format" +
+                    "\n\nPlease check your backend implementation and dataset path.");
+
+            } finally {
+                evalBtn.disabled = false;
+                evalBtn.innerHTML = "🎯 Run Evaluation";
+            }
+        });
+
+        // Test button handler
+        const testEvalBtn = document.getElementById("test-eval-btn");
+        testEvalBtn.addEventListener("click", () => {
+            console.log("Test button clicked");
+            
+            // Clear previous results
+            document.getElementById("metric-accuracy").textContent = "-";
+            document.getElementById("metric-precision").textContent = "-";
+            document.getElementById("metric-recall").textContent = "-";
+            document.getElementById("metric-f1").textContent = "-";
+            confusionSection.classList.add("hidden");
+            
+            // Show results section
+            evalResults.classList.remove("hidden");
+            
+            // Test data with varied metrics
+            const timestamp = Date.now();
+            const variance = (timestamp % 100) / 1000; // Small random variance
+            
+            const testData = {
+                metrics: {
+                    accuracy: 0.9523 + variance,
+                    precision: 0.9412 - variance * 0.5,
+                    recall: 0.9601 + variance * 0.3,
+                    f1: 0.9505 + variance * 0.2
+                },
+                split: "test",
+                dataset_path: "dataset/test",
+                random_state: timestamp % 1000,
+                best_model: "rf"
+            };
+            
+            handleEvaluationSuccess(testData);
+        });
+
+        // Make removeFile global
+        window.removeFile = removeFile;
+    </script>
+</body>
+
+</html>

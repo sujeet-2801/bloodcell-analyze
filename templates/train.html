@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Train Model - Blood Cell Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);
+        color: #1a202c;
+        min-height: 100vh;
+      }
+
+      /* ================= HEADER ================= */
+      .app-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 28px 50px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .header-icon {
+        width: 42px;
+        height: 42px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+      }
+
+      .app-header h1 {
+        font-size: 24px;
+        font-weight: 700;
+        color: white;
+      }
+
+      .toplinks {
+        display: flex;
+        gap: 8px;
+      }
+
+      .toplinks a {
+        padding: 10px 20px;
+        text-decoration: none;
+        color: white;
+        font-weight: 600;
+        font-size: 14px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .toplinks a:hover {
+        background: rgba(255, 255, 255, 0.25);
+        transform: translateY(-2px);
+      }
+
+      /* ================= CONTAINER ================= */
+      .container {
+        max-width: 1000px;
+        margin: 40px auto;
+        padding: 0 30px;
+      }
+
+      .section-card {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        margin-bottom: 30px;
+        border: 1px solid #e2e8f0;
+      }
+
+      .section-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .section-title::before {
+        content: '🎯';
+        font-size: 32px;
+      }
+
+      .section-description {
+        color: #64748b;
+        font-size: 15px;
+        margin-bottom: 32px;
+        line-height: 1.6;
+      }
+
+      /* ================= ALERT ================= */
+      .alert {
+        padding: 16px 20px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        animation: slideIn 0.3s ease-out;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .alert-error {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 2px solid #fca5a5;
+      }
+
+      .alert-success {
+        background: #d1fae5;
+        color: #065f46;
+        border: 2px solid #6ee7b7;
+      }
+
+      .alert-info {
+        background: #dbeafe;
+        color: #1e3a8a;
+        border: 2px solid #93c5fd;
+      }
+
+      /* ================= FORM ================= */
+      .train-form {
+        margin-bottom: 40px;
+      }
+
+      .form-group {
+        margin-bottom: 24px;
+      }
+
+      .form-label {
+        display: block;
+        font-weight: 600;
+        color: #1a202c;
+        margin-bottom: 10px;
+        font-size: 15px;
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 14px 18px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 15px;
+        font-family: 'Courier New', monospace;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+      }
+
+      .form-input:focus {
+        outline: none;
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+      }
+
+      .form-hint {
+        font-size: 13px;
+        color: #64748b;
+        margin-top: 8px;
+      }
+
+      .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 30px;
+      }
+
+      /* ================= BUTTONS ================= */
+      .btn {
+        padding: 14px 28px;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: "Inter", sans-serif;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+      }
+
+      .btn-secondary {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+      }
+
+      .btn-secondary:hover {
+        background: #f8f9ff;
+        transform: translateY(-2px);
+      }
+
+      /* ================= RESULTS ================= */
+      .results-section {
+        margin-top: 40px;
+        padding-top: 40px;
+        border-top: 2px solid #f0f0f0;
+      }
+
+      .results-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+
+      .results-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #1a202c;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .best-badge {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+      }
+
+      .metric-card {
+        background: linear-gradient(135deg, #eef4ff 0%, #e0e7ff 100%);
+        padding: 24px;
+        border-radius: 14px;
+        border: 2px solid #c7d2fe;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .metric-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+      }
+
+      .metric-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.25);
+      }
+
+      .metric-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 10px;
+      }
+
+      .metric-value {
+        font-size: 36px;
+        font-weight: 700;
+        color: #1e3a8a;
+        line-height: 1;
+      }
+
+      /* ================= CONFUSION MATRIX ================= */
+      .confusion-section {
+        background: #f8fafc;
+        padding: 30px;
+        border-radius: 14px;
+        border: 2px solid #e2e8f0;
+      }
+
+      .confusion-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .confusion-image {
+        width: 100%;
+        max-width: 600px;
+        margin: 0 auto;
+        display: block;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        background: white;
+        padding: 20px;
+      }
+
+      /* ================= LOADING STATE ================= */
+      .loading-indicator {
+        display: none;
+        text-align: center;
+        padding: 40px;
+      }
+
+      .loading-indicator.active {
+        display: block;
+      }
+
+      .spinner {
+        border: 4px solid #e2e8f0;
+        border-top: 4px solid #667eea;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px;
+      }
+
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
+      /* ================= RESPONSIVE ================= */
+      @media (max-width: 768px) {
+        .app-header {
+          padding: 20px;
+        }
+
+        .nav {
+          flex-direction: column;
+          gap: 16px;
+        }
+
+        .toplinks {
+          flex-wrap: wrap;
+        }
+
+        .container {
+          padding: 0 16px;
+          margin: 20px auto;
+        }
+
+        .section-card {
+          padding: 24px 20px;
+        }
+
+        .form-actions {
+          flex-direction: column;
+        }
+
+        .btn {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .metrics-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .results-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="nav">
+        <div class="header-left">
+          <div class="header-icon">🎯</div>
+          <h1>Train & Evaluate Model</h1>
+        </div>
+        <nav class="toplinks">
+          <a href="{{ url_for('index') }}">🏠 Home</a>
+          <a href="{{ url_for('dashboard') }}">📊 Dashboard</a>
+          <a href="{{ url_for('logout') }}">🚪 Logout</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+      <div class="section-card">
+        <h2 class="section-title">Train Machine Learning Model</h2>
+        <p class="section-description">
+          Configure and train the blood cell detection model using your dataset. 
+          The training process will evaluate the model's performance and generate metrics.
+        </p>
+
+        <!-- ALERT MESSAGE -->
+        {% if message %}
+        <div class="alert alert-info">
+          <span>ℹ️</span>
+          <span>{{ message }}</span>
+        </div>
+        {% endif %}
+
+        <!-- TRAINING FORM -->
+        <form method="post" class="train-form" onsubmit="showLoading()">
+          <div class="form-group">
+            <label class="form-label">Dataset Folder Path</label>
+            <input 
+              name="dataset_path" 
+              type="text" 
+              class="form-input"
+              value="dataset" 
+              placeholder="e.g., dataset or /path/to/dataset"
+              required 
+            />
+            <p class="form-hint">
+              Enter the server-side path where your training dataset is located
+            </p>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">
+              🚀 Start Training
+            </button>
+            <a class="btn btn-secondary" href="{{ url_for('dataset_page') }}">
+              ← Back to Dataset
+            </a>
+          </div>
+        </form>
+
+        <!-- LOADING INDICATOR -->
+        <div class="loading-indicator" id="loadingIndicator">
+          <div class="spinner"></div>
+          <p style="color: #64748b; font-weight: 600;">Training in progress... This may take a few minutes.</p>
+        </div>
+
+        <!-- TRAINING RESULTS -->
+        {% if metrics %}
+        <div class="results-section">
+          <div class="results-header">
+            <h3 class="results-title">
+              📈 Training Results
+            </h3>
+            <span class="best-badge">✨ Best Model: {{ metrics.best }}</span>
+          </div>
+
+          <!-- METRICS GRID -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Accuracy</div>
+              <div class="metric-value">{{ "%.2f"|format(metrics.metrics.accuracy * 100) }}%</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Precision</div>
+              <div class="metric-value">{{ "%.2f"|format(metrics.metrics.precision * 100) }}%</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Recall</div>
+              <div class="metric-value">{{ "%.2f"|format(metrics.metrics.recall * 100) }}%</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">F1 Score</div>
+              <div class="metric-value">{{ "%.2f"|format(metrics.metrics.f1 * 100) }}%</div>
+            </div>
+          </div>
+
+          <!-- CONFUSION MATRIX -->
+          <div class="confusion-section">
+            <h4 class="confusion-title">🎯 Confusion Matrix</h4>
+            <img 
+              src="/{{ metrics.confusion_image }}" 
+              alt="Confusion Matrix Visualization" 
+              class="confusion-image"
+            />
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </main>
+
+    <script>
+      function showLoading() {
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        if (loadingIndicator) {
+          loadingIndicator.classList.add('active');
+        }
+      }
+    </script>
+  </body>
+</html>

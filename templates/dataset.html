@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard - Blood Cell Analyzer</title>
+    <link rel="stylesheet" href="/static/dashboard.css" />
+  </head>
+
+  <body>
+    <aside class="sidebar">
+      <div class="logo-block">
+        <div class="logo-icon"></div>
+        <h2>Blood Cell Analyzer</h2>
+      </div>
+
+      <nav class="side-nav">
+        <a href="{{ url_for('index') }}" class="nav-item"> <span class="icon">🏠</span> Home </a>
+
+        <a href="{{ url_for('dashboard') }}" class="nav-item active"> <span class="icon">📊</span> Dashboard </a>
+
+        <a href="{{ url_for('logout') }}" class="nav-item"> <span class="icon">↩️</span> Logout </a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="main-header">
+        <h1>Dashboard</h1>
+      </header>
+
+      <section class="content">
+        {% if reports %}
+        <div class="report-list">
+          {% for r in reports %}
+          <div class="report-card">
+            <h3>{{ r.filename }}</h3>
+
+            <div class="meta">
+              <span class="meta-icon">📅</span>
+              <span>Generated: {{ r.created_at }}</span>
+            </div>
+
+            <a href="{{ url_for('report', report_id=r.id) }}" class="btn-view"> View Report </a>
+          </div>
+          {% endfor %}
+        </div>
+
+        {% else %}
+        <p class="no-data">No reports yet. Upload images on the home page to generate one.</p>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard - Blood Cell Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  </head>
+  <style>
+    /* ------------ GLOBAL ------------ */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      display: flex;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);
+      color: #1a202c;
+      min-height: 100vh;
+    }
+
+    /* ------------ SIDEBAR ------------ */
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, #2d3748 0%, #1a202c 100%);
+      min-height: 100vh;
+      padding: 30px 20px;
+      color: #fff;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .logo-block {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 50px;
+      padding-bottom: 25px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .logo-block h2 {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    /* ------------ NAV ------------ */
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #cbd5e0;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      transform: translateX(4px);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .nav-item .icon {
+      font-size: 20px;
+      width: 24px;
+      text-align: center;
+    }
+
+    .nav-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+      margin: 20px 0;
+    }
+
+    /* ------------ MAIN CONTENT ------------ */
+    .main {
+      flex: 1;
+      padding: 40px 60px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .main-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+    }
+
+    .main-header h1 {
+      font-size: 36px;
+      font-weight: 700;
+      color: #1a202c;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-upload {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-upload:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+
+    /* ------------ STATS CARDS ------------ */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .stat-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 16px;
+    }
+
+    .stat-icon.purple {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #1a202c;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #718096;
+      font-weight: 500;
+    }
+
+    /* ------------ REPORT LIST ------------ */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1a202c;
+    }
+
+    .report-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 24px;
+    }
+
+    .report-card {
+      background: #fff;
+      padding: 28px;
+      border-radius: 18px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      transition: all 0.3s ease;
+      border: 1px solid #e2e8f0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .report-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .report-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+      border-color: #cbd5e0;
+    }
+
+    .report-card h3 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      font-weight: 600;
+      color: #1a202c;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .report-card h3::before {
+      content: '📄';
+      font-size: 20px;
+    }
+
+    .report-card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .btn-delete-small {
+      background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+      color: white;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 6px rgba(245, 101, 101, 0.3);
+      opacity: 0;
+      transform: scale(0.8);
+      pointer-events: none;
+    }
+
+    .report-card:hover .btn-delete-small {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: all;
+    }
+
+    .btn-delete-small:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 10px rgba(245, 101, 101, 0.5);
+    }
+
+    .btn-delete-small:active {
+      transform: scale(0.98);
+    }
+
+    .meta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+      padding: 16px;
+      background: #f7fafc;
+      border-radius: 10px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #4a5568;
+      font-size: 14px;
+    }
+
+    .meta-icon {
+      font-size: 16px;
+      width: 20px;
+    }
+
+    /* ------------ BUTTON ------------ */
+    .btn-view {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 14px 0;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-view:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+
+    /* ------------ EMPTY STATE ------------ */
+    .no-data {
+      text-align: center;
+      padding: 80px 40px;
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .no-data-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+    }
+
+    .no-data h3 {
+      font-size: 22px;
+      color: #1a202c;
+      margin-bottom: 12px;
+    }
+
+    .no-data p {
+      font-size: 16px;
+      color: #718096;
+      margin-bottom: 30px;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 14px 32px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+
+    /* ------------ RESPONSIVE ------------ */
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+      }
+
+      .main {
+        padding: 30px 20px;
+      }
+
+      .report-list {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .main-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+      }
+    }
+  </style>
+  <body>
+    <aside class="sidebar">
+      <div class="logo-block">
+        <div class="logo-icon">🩸</div>
+        <h2>Blood Cell<br>Analyzer</h2>
+      </div>
+
+      <nav class="side-nav">
+        <a href="{{ url_for('index') }}" class="nav-item">
+          <span class="icon">🏠</span>
+          <span>Home</span>
+        </a>
+
+        <a href="{{ url_for('dashboard') }}" class="nav-item active">
+          <span class="icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+
+        <div class="nav-divider"></div>
+
+        <a href="{{ url_for('logout') }}" class="nav-item">
+          <span class="icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="main-header">
+        <h1>Dashboard</h1>
+        <div class="header-actions">
+          <a href="{{ url_for('index') }}" class="btn-upload">+ New Analysis</a>
+        </div>
+      </header>
+
+      {% if reports %}
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon purple">📊</div>
+          <div class="stat-value">{{ reports|length }}</div>
+          <div class="stat-label">Total Reports</div>
+        </div>
+      </div>
+
+      <section class="content">
+        <div class="section-header">
+          <h2 class="section-title">Recent Reports</h2>
+        </div>
+
+        <div class="report-list">
+          {% for r in reports %}
+          <div class="report-card" id="report-card-{{ r.id }}">
+            <h3>
+              <div class="report-card-header">{{ r.filename }}</div>
+              <button class="btn-delete-small" onclick="deleteReport({{ r.id }}, '{{ r.filename }}')">🗑️ Delete</button>
+            </h3>
+
+            <div class="meta">
+              <div class="meta-row">
+                <span class="meta-icon">📅</span>
+                <span>{{ r.created_at }}</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-icon">🔬</span>
+                <span>Blood Cell Analysis</span>
+              </div>
+            </div>
+
+            <a href="{{ url_for('report', report_id=r.id) }}" class="btn-view">View Report →</a>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      {% else %}
+      <div class="no-data">
+        <div class="no-data-icon">📋</div>
+        <h3>No Reports Yet</h3>
+        <p>Upload blood cell images to generate your first analysis report</p>
+        <a href="{{ url_for('index') }}" class="btn-primary">Upload Images</a>
+      </div>
+      {% endif %}
+    </main>
+  </body>
+
+  <script>
+    function deleteReport(reportId, filename) {
+      if (confirm(`Are you sure you want to delete the report "${filename}" and its associated images? This action cannot be undone.`)) {
+        fetch('/delete_report/' + reportId, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            const card = document.getElementById('delete-card-' + reportId);
+            if (card) {
+              card.style.animation = 'fadeOut 0.3s ease';
+              setTimeout(() => {
+                card.remove();
+                
+                // Check if any cards remain
+                const remainingCards = document.querySelectorAll('.delete-card');
+                if (remainingCards.length === 0) {
+                  const deleteSection = document.querySelector('.delete-section');
+                  const grid = document.getElementById('deleteGrid');
+                  grid.innerHTML = '<div class="no-delete-items">All reports have been deleted</div>';
+                }
+              }, 300);
+            }
+            
+            // Also remove from recent reports if visible
+            const reportCard = document.querySelector(`[id="report-card-${reportId}"]`);
+            if (reportCard) {
+              reportCard.style.animation = 'fadeOut 0.3s ease';
+              setTimeout(() => {
+                reportCard.remove();
+              }, 300);
+            }
+          } else {
+            alert('Error deleting report: ' + (data.message || 'Unknown error'));
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('Error deleting report. Please try again.');
+        });
+      }
+    }
+  </script>
+
+  <style>
+    @keyframes fadeOut {
+      from {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+    }
+  </style>
+</html>
